@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel de controle operacional e financeiro dos apartamentos Airbnb — Gabriel OS">
+  <title>Airbnb Control · Gabriel OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app-shell">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Airbnb Control</div>
+          <div class="brand-sub">Gabriel OS</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Navegação</div>
+
+      <nav aria-label="Áreas">
+        <button class="nav-item active" data-view="overview" id="navOverview" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Visão geral
+        </button>
+        <button class="nav-item" data-view="calendar" id="navCalendar" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Calendário
+        </button>
+        <button class="nav-item" data-view="reservations" id="navReservations" type="button">
+          <svg viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M8 11h8M8 15h5"/></svg>
+          Reservas
+        </button>
+        <button class="nav-item" data-view="guests" id="navGuests" type="button">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Hóspedes
+        </button>
+        <button class="nav-item" data-view="finance" id="navFinance" type="button">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Finanças
+        </button>
+      </nav>
+
+      <div class="divider" style="margin-top:8px"></div>
+
+      <div class="sidebar-footer">
+        <div class="sync-card">
+          <div class="sync-card-label">Fonte de dados</div>
+          <div class="sync-card-title">Airbnb iCal</div>
+          <div class="sync-card-desc">Calendário sincronizado via iCal local. CSV/PDF entram como importação histórica.</div>
+          <div class="sync-card-meta" aria-live="polite">
+            <span class="sync-card-dot"></span>
+            <span id="syncCalendarStatus">Aguardando carregamento</span>
+          </div>
+          <button id="syncCalendarBtn" class="btn btn-secondary btn-sm" style="width:100%" type="button">
+            <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+            <span id="syncCalendarLabel">Reimportar iCal</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="pageTitle">Visão geral</div>
+        <div class="topbar-subtitle" id="pageSubtitle">Operação, reservas e resultado financeiro em tempo real</div>
+      </div>
+      <div class="topbar-right">
+        <div class="data-freshness" id="dataFreshness" aria-live="polite">
+          <span class="data-freshness-dot"></span>
+          <div>
+            <strong id="dataFreshnessLabel">Carregando dados</strong>
+            <span id="dataFreshnessTime">Aguarde um instante</span>
+          </div>
+        </div>
+        <button id="syncCalendarMobileBtn" class="sync-mobile-btn" type="button" aria-label="Reimportar calendário iCal" title="Reimportar calendário iCal">
+          <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        </button>
+        <div class="persona-switch" aria-label="Perfil de uso">
+          <button class="persona active" data-persona="manager" type="button">Gestor</button>
+          <button class="persona" data-persona="owner" type="button">Proprietário</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Alerts -->
+    <div style="padding: 0 28px">
+      <section id="alertHost" class="alert-host" aria-live="polite"></section>
+    </div>
+
+    <!-- Page content -->
+    <div class="page-content">
+
+      <!-- ══════════════════════════════════════════════════════
+           VIEW: OVERVIEW
+      ══════════════════════════════════════════════════════ -->
+      <section class="view active" data-view-panel="overview">
+
+        <!-- Today banner -->
+        <div id="todayOps" class="today-banner"></div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-strip">
+          <article class="kpi-card teal">
+            <div class="kpi-label">Reservas visíveis</div>
+            <strong class="kpi-value" id="metricReservations">—</strong>
+            <div class="kpi-sub">Relatório + manuais + iCal</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Noites ocupadas</div>
+            <strong class="kpi-value" id="metricNights">—</strong>
+            <div class="kpi-sub">Base iCal + importações</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Total faturado</div>
+            <strong class="kpi-value" id="metricPayout">—</strong>
+            <div class="kpi-sub">Airbnb + fora da plataforma</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Resultado líquido</div>
+            <strong class="kpi-value" id="metricOwnerNet">—</strong>
+            <div class="kpi-sub">Base integrada do sistema</div>
+          </article>
+        </div>
+
+        <!-- 2-col overview -->
+        <div class="overview-grid">
+
+          <!-- Apartments panel -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Apartamentos</h2>
+                <p>Status operacional e próximas estadias por unidade</p>
+              </div>
+            </div>
+            <div id="apartmentCards" class="apartment-grid"></div>
+          </div>
+
+          <!-- Priority panel -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Próximas ações</h2>
+                <p>Prioridades ajustadas ao perfil selecionado</p>
+              </div>
+            </div>
+            <div id="priorityList" class="priority-list"></div>
+          </div>
+
+        </div>
+
+        <!-- Timeline panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Linha do tempo</h2>
+              <p>Check-out 10h · Check-in 13h · Janelas críticas de limpeza</p>
+            </div>
+          </div>
+          <div id="timeline" class="timeline-list"></div>
+        </div>
+
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════
+           VIEW: CALENDAR
+      ══════════════════════════════════════════════════════ -->
+      <section class="view" data-view-panel="calendar">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Calendário operacional</h2>
+              <p>Grade dos quatro apartamentos com eventos iCal e reservas manuais</p>
+            </div>
+            <div class="filters-bar">
+              <label class="form-field">
+                <span class="form-label">Mês</span>
+                <input id="calendarMonth" type="month" class="form-input" style="width:160px;min-height:34px">
+              </label>
+            </div>
+          </div>
+          <div id="calendarGrid" class="calendar-wrap"></div>
+          <div id="calendarHistory" class="cal-history"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════
+           VIEW: RESERVATIONS
+      ══════════════════════════════════════════════════════ -->
+      <section class="view" data-view-panel="reservations">
+
+        <div class="reservation-layout">
+
+          <!-- List panel -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Reservas &amp; Mini CRM</h2>
+                <p>Selecione uma reserva para ver o perfil e histórico do hóspede</p>
+              </div>
+              <div class="filters-bar">
+                <input id="reservationSearch" class="form-input" placeholder="Hóspede, código ou apto…" style="width:190px;min-height:34px">
+                <select id="statusFilter" class="form-select" style="width:130px;min-height:34px">
+                  <option value="all">Todos os status</option>
+                  <option value="confirmed">Confirmada</option>
+                  <option value="in_house">Em hospedagem</option>
+                  <option value="completed">Concluída</option>
+                  <option value="blocked">Bloqueada</option>
+                  <option value="pending">Pendente</option>
+                </select>
+                <select id="tagFilter" class="form-select" style="width:110px;min-height:34px">
+                  <option value="all">Todas as tags</option>
+                </select>
+              </div>
+            </div>
+            <div id="reservationQuickFilters" class="quick-filters"></div>
+            <div id="reservationList" class="res-list"></div>
+          </div>
+
+          <!-- Guest profile -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Perfil do hóspede</h2>
+                <p id="guestProfileHint">Selecione uma reserva</p>
+              </div>
+            </div>
+            <div id="guestProfile" class="guest-profile-panel">
+              <div class="guest-profile-empty">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <p>Selecione uma reserva ao lado para ver o perfil do hóspede</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Create reservation form -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Criar reserva manual</h2>
+              <p>Para hospedagens por fora, bloqueios internos ou testes operacionais</p>
+            </div>
+          </div>
+          <form id="reservationForm" class="res-form">
+            <div class="form-field">
+              <label class="form-label" for="rfGuest">Hóspede</label>
+              <input id="rfGuest" class="form-input" name="guestName" required placeholder="Nome completo">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfApt">Apartamento</label>
+              <select id="rfApt" class="form-select" name="apartmentId" required></select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfIn">Check-in</label>
+              <input id="rfIn" class="form-input" name="checkIn" type="date" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfOut">Check-out</label>
+              <input id="rfOut" class="form-input" name="checkOut" type="date" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfPrice">Diária (R$)</label>
+              <input id="rfPrice" class="form-input" name="nightlyPrice" type="number" min="0" step="1" value="334">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfStatus">Status</label>
+              <select id="rfStatus" class="form-select" name="status">
+                <option value="confirmed">Confirmada</option>
+                <option value="pending">Pendente</option>
+                <option value="blocked">Bloqueada</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rfTag">Tag inicial</label>
+              <select id="rfTag" class="form-select" name="initialTag">
+                <option value="">Sem tag</option>
+                <option value="hospedagem_externa">Hospedagem externa</option>
+                <option value="bom_hospede">Bom hóspede</option>
+                <option value="atencao">Atenção</option>
+                <option value="revisar">Revisar</option>
+              </select>
+            </div>
+            <div class="form-field wide">
+              <label class="form-label" for="rfNotes">Observações</label>
+              <input id="rfNotes" class="form-input" name="notes" placeholder="Horário combinado, pendência, valor fora da plataforma…">
+            </div>
+            <div class="form-field wide" style="padding-top:4px">
+              <button class="btn btn-primary" type="submit">Salvar reserva</button>
+            </div>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════
+           VIEW: GUESTS
+      ══════════════════════════════════════════════════════ -->
+      <section class="view" data-view-panel="guests">
+        <div class="guest-crm-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>CRM de hóspedes</h2>
+                <p>Perfil consolidado por nome, tags, histórico, receita e qualidade</p>
+              </div>
+            </div>
+            <div id="guestCrmList" class="guest-crm-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Perfil consolidado</h2>
+                <p id="guestCrmHint">Selecione um hóspede</p>
+              </div>
+            </div>
+            <div id="guestCrmProfile" class="guest-profile-panel">
+              <div class="guest-profile-empty">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <p>Selecione um hóspede para ver o perfil consolidado</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════
+           VIEW: FINANCE
+      ══════════════════════════════════════════════════════ -->
+      <section class="view" data-view-panel="finance">
+
+        <!-- Financial summary -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Resumo financeiro integrado</h2>
+              <p>Relatório conferido + reservas cadastradas na base viva</p>
+            </div>
+          </div>
+          <div id="financialSummary" class="finance-summary-grid"></div>
+        </div>
+
+        <!-- Simulator -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Simulador financeiro</h2>
+              <p>Simule diária, descontos, taxas e custos — veja o líquido estimado por reserva</p>
+            </div>
+          </div>
+          <div class="simulator-layout">
+
+            <!-- Controls -->
+            <div class="sim-controls">
+
+              <div class="sim-section-title">Precificação</div>
+
+              <div class="form-field">
+                <label class="form-label" for="simNightly">Diária base — <span id="simNightlyLabel">R$ 334</span></label>
+                <input id="simNightly" class="form-input" type="range" min="120" max="620" step="1" value="334">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simNights">Número de noites</label>
+                <input id="simNights" class="form-input" type="number" min="1" max="60" value="1">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simDiscount">Desconto aplicado</label>
+                <select id="simDiscount" class="form-select">
+                  <option value="0">Sem desconto</option>
+                  <option value="0.05">5% — 0 a 18 dias (última hora)</option>
+                  <option value="0.07">7% — Antecipada 1 mês</option>
+                  <option value="0.10">10% — Semanal (7+ noites)</option>
+                  <option value="0.20">20% — Mensal (28+ noites)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simFeeMode">Modelo de taxa Airbnb</label>
+                <select id="simFeeMode" class="form-select">
+                  <option value="single">Taxa única</option>
+                  <option value="split">Taxa dividida</option>
+                </select>
+              </div>
+
+              <div class="sim-section-title">Taxas</div>
+
+              <div class="form-field">
+                <label class="form-label" for="simSingleFee">Taxa única anfitrião (%)</label>
+                <input id="simSingleFee" class="form-input" type="number" min="0" max="30" step="0.01" value="16.93">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simSplitHostFee">Taxa dividida — anfitrião (%)</label>
+                <input id="simSplitHostFee" class="form-input" type="number" min="0" max="10" step="0.01" value="4">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simAdminFee">Administração Gabriel (%)</label>
+                <input id="simAdminFee" class="form-input" type="number" min="0" max="30" step="0.1" value="8">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simTargetNet">Meta líquido proprietário (R$)</label>
+                <input id="simTargetNet" class="form-input" type="number" min="0" max="2000" step="10" value="100">
+              </div>
+
+              <div class="sim-section-title">Custos operacionais</div>
+
+              <div class="form-field">
+                <label class="form-label" for="simCleaning">Limpeza por troca (R$)</label>
+                <input id="simCleaning" class="form-input" type="number" min="0" step="1" value="60">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simLaundry">Lavanderia por troca (R$)</label>
+                <input id="simLaundry" class="form-input" type="number" min="0" step="1" value="35">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simEnergy">Energia por noite (R$)</label>
+                <input id="simEnergy" class="form-input" type="number" min="0" step="1" value="15">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simWater">Água por noite (R$)</label>
+                <input id="simWater" class="form-input" type="number" min="0" step="1" value="5">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simInternet">Internet prédio/mês (R$)</label>
+                <input id="simInternet" class="form-input" type="number" min="0" step="1" value="100">
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="simIptu">IPTU por apto/mês (R$)</label>
+                <input id="simIptu" class="form-input" type="number" min="0" step="1" value="40">
+              </div>
+
+            </div>
+
+            <!-- Result -->
+            <div class="sim-result">
+
+              <!-- Floor strip -->
+              <div class="sim-floor-strip">
+                <div class="sim-floor-item">
+                  <div class="sim-floor-label">Piso equilíbrio</div>
+                  <div class="sim-floor-value" id="simFloorBreakEven">—</div>
+                </div>
+                <div class="sim-floor-item">
+                  <div class="sim-floor-label">Piso com meta</div>
+                  <div class="sim-floor-value" id="simFloorTarget">—</div>
+                </div>
+                <div class="sim-floor-item">
+                  <div class="sim-floor-label">Margem repasse</div>
+                  <div class="sim-floor-value" id="simOwnerMargin">—</div>
+                </div>
+              </div>
+
+              <!-- Result cards -->
+              <div class="sim-cards">
+                <div class="sim-card">
+                  <div class="sim-card-label">Hóspede paga</div>
+                  <div class="sim-card-value blue" id="simGuestPays">—</div>
+                </div>
+                <div class="sim-card">
+                  <div class="sim-card-label">Repasse Airbnb</div>
+                  <div class="sim-card-value teal" id="simPayout">—</div>
+                </div>
+                <div class="sim-card">
+                  <div class="sim-card-label">Custos operacionais</div>
+                  <div class="sim-card-value" id="simCosts">—</div>
+                </div>
+                <div class="sim-card">
+                  <div class="sim-card-label">Líquido proprietário</div>
+                  <div class="sim-card-value green" id="simOwnerNet">—</div>
+                </div>
+              </div>
+
+              <!-- Chart -->
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;">
+                <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:10px;letter-spacing:.03em;text-transform:uppercase">Curva de preço</div>
+                <canvas id="financeChart" width="900" height="240"></canvas>
+                <div style="display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:var(--ink-3)">
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3b82f6;margin-right:5px;vertical-align:-1px"></span>Hóspede paga</span>
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0d9488;margin-right:5px;vertical-align:-1px"></span>Repasse Airbnb</span>
+                  <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#059669;margin-right:5px;vertical-align:-1px"></span>Líquido proprietário</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario table -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Cenários de desconto</h2>
+              <p id="scenarioTitle">Calculados com diária-alvo de R$ 334</p>
+            </div>
+            <div class="form-field" style="width:200px">
+              <label class="form-label" for="scenarioPrice">Diária-alvo dos cenários</label>
+              <input id="scenarioPrice" class="form-input" type="number" min="80" max="1000" value="334" style="min-height:34px">
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cenário</th>
+                  <th style="text-align:center">Noites</th>
+                  <th style="text-align:center">Desc.</th>
+                  <th style="text-align:right">Hóspede paga</th>
+                  <th style="text-align:right">Repasse</th>
+                  <th style="text-align:right">Líquido prop.</th>
+                </tr>
+              </thead>
+              <tbody id="scenarioRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Insights financeiros</h2>
+              <p>Alertas e oportunidades calculadas com base no relatório e no calendário</p>
+            </div>
+          </div>
+          <div id="financeInsights" class="insights-list"></div>
+        </div>
+
+        <!-- Premissas form -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Premissas operacionais</h2>
+              <p>Custos usados nas simulações — substitua pelas contas reais quando disponíveis</p>
+            </div>
+          </div>
+          <form id="costSettingsForm" class="settings-form">
+            <div class="form-field">
+              <label class="form-label" for="cfBase">Diária base (R$)</label>
+              <input id="cfBase" class="form-input" name="baseNightly" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfAdmin">Taxa adm. (%)</label>
+              <input id="cfAdmin" class="form-input" name="adminFeeRate" type="number" min="0" max="100" step="0.1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfCleaning">Limpeza/troca (R$)</label>
+              <input id="cfCleaning" class="form-input" name="cleaningPerTurnover" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfLaundry">Lavanderia/troca (R$)</label>
+              <input id="cfLaundry" class="form-input" name="laundryPerTurnover" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfEnergy">Energia/noite (R$)</label>
+              <input id="cfEnergy" class="form-input" name="energyPerNight" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfWater">Água/noite (R$)</label>
+              <input id="cfWater" class="form-input" name="waterPerNight" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfInternet">Internet prédio/mês (R$)</label>
+              <input id="cfInternet" class="form-input" name="internetMonthlyBuilding" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfIptu">IPTU apto/mês (R$)</label>
+              <input id="cfIptu" class="form-input" name="iptuMonthlyPerApartment" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfCondo">Condomínio apto/mês (R$)</label>
+              <input id="cfCondo" class="form-input" name="condoMonthlyPerApartment" type="number" min="0" step="1">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="cfFeeMode">Modelo de taxa</label>
+              <select id="cfFeeMode" class="form-select" name="feeMode">
+                <option value="single">Taxa única</option>
+                <option value="split">Taxa dividida</option>
+              </select>
+            </div>
+            <div class="settings-actions">
+              <button class="btn btn-primary" type="submit">Salvar premissas</button>
+              <span class="settings-hint" id="costSettingsHint">As premissas afetam simulações e lançamentos manuais. O relatório conferido é preservado.</span>
+            </div>
+          </form>
+        </div>
+
+      </section>
+
+    </div><!-- /page-content -->
+  </main>
+
+  <nav class="mobile-nav" aria-label="Áreas">
+    <button class="mobile-nav-item active" data-view="overview" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Geral</span>
+    </button>
+    <button class="mobile-nav-item" data-view="calendar" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Agenda</span>
+    </button>
+    <button class="mobile-nav-item" data-view="reservations" type="button">
+      <svg viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M8 11h8M8 15h5"/></svg>
+      <span>Reservas</span>
+    </button>
+    <button class="mobile-nav-item" data-view="guests" type="button">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Hóspedes</span>
+    </button>
+    <button class="mobile-nav-item" data-view="finance" type="button">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Finanças</span>
+    </button>
+  </nav>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

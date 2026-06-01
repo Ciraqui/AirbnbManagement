@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+secrets/
+imports/
+data/airbnb-control-state.json
+data/airbnb-control-state.json.bak
+server*.log
+node_modules/
+

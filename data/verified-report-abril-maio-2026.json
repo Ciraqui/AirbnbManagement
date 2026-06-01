@@ -1,0 +1,40 @@
+{
+  "period": "Abril/Maio 2026",
+  "source": "Relatorio financeiro Airbnb Abril/Maio v1 validado por Gabriel",
+  "verifiedAt": "2026-05-29",
+  "summary": {
+    "visibleReservations": 16,
+    "visibleNights": 30,
+    "confirmedNights": 27,
+    "airbnbReservationsValue": 5489.35,
+    "airbnbReceivedWithAdjustments": 5514.35,
+    "aircoverAdjustments": 25,
+    "directReceived": 1040,
+    "totalRevenue": 6529,
+    "alreadyPaidAglj": 794.12,
+    "adminFee": 458.79,
+    "fictionalRentThiago": 241,
+    "grossOperatingProfit": 5276.08
+  },
+  "reservations": [
+    { "apartmentId": "apt-01", "code": "HMMSP3RCJY", "guestName": "Guilherme Bussadori Piva", "checkIn": "2026-04-28", "checkOut": "2026-04-29", "nights": 1, "payout": 198.53, "status": "completed", "tags": ["relatorio_validado", "pago"] },
+    { "apartmentId": "apt-01", "code": "HMHXHWRQCC", "guestName": "Thiago Paiva", "checkIn": "2026-05-03", "checkOut": "2026-05-04", "nights": 1, "payout": 198.53, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-01", "code": "HMJXHS4BK8", "guestName": "Adriano Fernandes", "checkIn": "2026-05-19", "checkOut": "2026-05-21", "nights": 2, "payout": 461.59, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-01", "code": "HMA9HQWWTT", "guestName": "Maria Edineusa Silva Alves Teodoro", "checkIn": "2026-05-25", "checkOut": "2026-05-27", "nights": 2, "payout": 397.06, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-01", "code": "HMN2CD4CZC", "guestName": "Nome indisponivel no iCal", "checkIn": "2026-05-28", "checkOut": "2026-05-29", "nights": 1, "payout": 0, "status": "pending", "phoneHint": "0764", "tags": ["ical_pendente", "valor_pendente"] },
+    { "apartmentId": "apt-02", "code": "HM4RWSEMCK", "guestName": "Yasmin De Melo", "checkIn": "2026-04-30", "checkOut": "2026-05-02", "nights": 2, "payout": 397.06, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-02", "code": "HMSC45SB99", "guestName": "Miqueias De Sousa Oliveira", "checkIn": "2026-05-16", "checkOut": "2026-05-17", "nights": 1, "payout": 230.79, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-02", "code": "HM42MK3YHZ", "guestName": "Mateus Alves Cintra", "checkIn": "2026-05-22", "checkOut": "2026-05-24", "nights": 2, "payout": 397.06, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-02", "code": "HMB94ZYSTT", "guestName": "Maria Clara Gomes", "checkIn": "2026-05-24", "checkOut": "2026-05-29", "nights": 5, "payout": 992.65, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-03", "code": "HM5HT4NZEN", "guestName": "Ana Clara Faria Sao Jose", "checkIn": "2026-04-24", "checkOut": "2026-04-25", "nights": 1, "payout": 198.53, "status": "completed", "tags": ["relatorio_validado", "pago"] },
+    { "apartmentId": "apt-03", "code": "HMBTQKM8AZ", "guestName": "Thayrine De Brito", "checkIn": "2026-04-27", "checkOut": "2026-04-29", "nights": 2, "payout": 397.06, "status": "completed", "tags": ["relatorio_validado", "pago"] },
+    { "apartmentId": "apt-03", "code": "HMEKW2Z44T", "guestName": "Ana Clara Faria Sao Jose", "checkIn": "2026-05-16", "checkOut": "2026-05-17", "nights": 1, "payout": 230.79, "status": "completed", "tags": ["relatorio_validado", "hospede_recorrente"] },
+    { "apartmentId": "apt-03", "code": "HME8MZAJCF", "guestName": "Pedro Henrique Lessa Sanches", "checkIn": "2026-05-25", "checkOut": "2026-05-29", "nights": 4, "payout": 794.11, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-04", "code": "HMRS58CD2B", "guestName": "Valdenilce Ribeiro", "checkIn": "2026-05-01", "checkOut": "2026-05-02", "nights": 1, "payout": 198.53, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-04", "code": "HM49D3QJA3", "guestName": "Renilda Lucindo", "checkIn": "2026-05-25", "checkOut": "2026-05-27", "nights": 2, "payout": 397.06, "status": "completed", "tags": ["relatorio_validado"] },
+    { "apartmentId": "apt-04", "code": "HMWMFTJZM2", "guestName": "Nome indisponivel no iCal", "checkIn": "2026-05-27", "checkOut": "2026-05-29", "nights": 2, "payout": 0, "status": "pending", "phoneHint": "8588", "tags": ["ical_pendente", "valor_pendente"] }
+  ],
+  "directStays": [
+    { "apartmentId": "apt-01", "code": "EXT-APT01-2026-05-21", "guestName": "Hospedagem direta", "checkIn": "2026-05-21", "checkOut": "2026-05-25", "nights": 4, "payout": 1040, "status": "completed", "tags": ["hospedagem_externa", "relatorio_validado"] }
+  ]
+}

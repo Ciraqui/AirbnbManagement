@@ -1,0 +1,14 @@
+{
+  "name": "gabriel-os-airbnb-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema local para controle operacional e financeiro dos apartamentos Airbnb do Gabriel OS.",
+  "scripts": {
+    "start": "node run-server.js",
+    "dev": "node run-server.js",
+    "sync:ical": "node scripts/sync-ical.js",
+    "sync:ical:loop": "node scripts/sync-ical-loop.js",
+    "smoke": "node scripts/smoke-test.js",
+    "check": "node --check server.js && node --check scripts/sync-ical.js && node --check scripts/sync-ical-loop.js && node scripts/smoke-test.js"
+  }
+}

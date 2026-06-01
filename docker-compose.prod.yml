@@ -1,0 +1,19 @@
+services:
+  airbnb-control:
+    restart: always
+    mem_limit: ${AIRBNB_MEMORY_LIMIT:-256m}
+    cpus: ${AIRBNB_CPU_LIMIT:-0.50}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  airbnb-ical-sync:
+    restart: always
+    mem_limit: ${AIRBNB_SYNC_MEMORY_LIMIT:-128m}
+    cpus: ${AIRBNB_SYNC_CPU_LIMIT:-0.25}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
