@@ -1,0 +1,75 @@
+services:
+  airbnb-control:
+    build:
+      context: .
+    image: ${AIRBNB_IMAGE:-gabriel-airbnb-control:local}
+    container_name: gabriel-airbnb-control
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${AIRBNB_BIND_ADDRESS:-127.0.0.1}:${AIRBNB_BIND_PORT:-4178}:4178"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4178
+      AIRBNB_DATA_DIR: /data
+      AIRBNB_CALENDAR_PATH: /imports/airbnb/reservas-airbnb-ical.json
+      AIRBNB_CALENDAR_OVERRIDES_PATH: /imports/airbnb/calendar-overrides.json
+      AIRBNB_FINANCE_CSV_PATH: /imports/airbnb/processed/airbnb_finance_reservas.csv
+      AIRBNB_FINANCE_SUMMARY_PATH: /imports/airbnb/processed/airbnb_finance_summary.json
+      AIRBNB_VERIFIED_REPORT_PATH: /imports/airbnb/verified-report-abril-maio-2026.json
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - airbnb-control-data:/data
+      - type: bind
+        source: ${AIRBNB_IMPORTS_DIR:-./imports}
+        target: /imports
+        read_only: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+
+  airbnb-ical-sync:
+    build:
+      context: .
+    image: ${AIRBNB_IMAGE:-gabriel-airbnb-control:local}
+    container_name: gabriel-airbnb-ical-sync
+    restart: unless-stopped
+    init: true
+    command: ["node", "scripts/sync-ical-loop.js"]
+    depends_on:
+      airbnb-control:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      AIRBNB_ICAL_SOURCES_PATH: /ical-secrets/sources.private.json
+      AIRBNB_CALENDAR_OUTPUT_PATH: /imports/airbnb/reservas-airbnb-ical.json
+      AIRBNB_CALENDAR_CSV_OUTPUT_PATH: /imports/airbnb/reservas-airbnb-ical.csv
+      AIRBNB_ICAL_SYNC_INTERVAL_SECONDS: ${AIRBNB_ICAL_SYNC_INTERVAL_SECONDS:-3600}
+      AIRBNB_RECONCILE_URL: http://airbnb-control:4178/api/import-calendar
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - type: bind
+        source: ${AIRBNB_IMPORTS_DIR:-./imports}
+        target: /imports
+      - type: bind
+        source: ${AIRBNB_ICAL_SECRETS_DIR:-./secrets}
+        target: /ical-secrets
+        read_only: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 50
+
+volumes:
+  airbnb-control-data:
+    name: ${AIRBNB_DATA_VOLUME:-gabriel-airbnb-control-data}
